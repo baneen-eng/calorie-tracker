@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6">
+<h1 class="h4 mb-3">Your profile</h1>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-6"><label class="form-label">Sex</label>
+      <select class="form-select" name="sex">
+        <option value="female" {{ 'selected' if user.sex == 'female' }}>Female</option>
+        <option value="male" {{ 'selected' if user.sex == 'male' }}>Male</option>
+      </select></div>
+    <div class="col-6"><label class="form-label">Age (years)</label>
+      <input class="form-control" name="age" value="{{ user.age or '' }}" required></div>
+    <div class="col-6"><label class="form-label">Height (cm)</label>
+      <input class="form-control" name="height_cm" value="{{ user.height_cm or '' }}" required></div>
+    <div class="col-6"><label class="form-label">Weight (kg)</label>
+      <input class="form-control" name="weight_kg" value="{{ user.weight_kg or '' }}" required></div>
+    <div class="col-12"><label class="form-label">Activity level</label>
+      <select class="form-select" name="activity">
+        {% for key, item in activity.items() %}
+        <option value="{{ key }}" {{ 'selected' if user.activity == key }}>{{ item[0] }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-12"><label class="form-label">Goal</label>
+      <select class="form-select" name="goal">
+        {% for key, label in goals.items() %}
+        <option value="{{ key }}" {{ 'selected' if user.goal == key }}>{{ label }}</option>
+        {% endfor %}
+      </select></div>
+  </div>
+  <button class="btn btn-success mt-3">Save</button>
+</form>
+</div></div>
+{% endblock %}

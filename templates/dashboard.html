@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4 mb-3">Today</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted small">Daily target</div><div class="fs-3">{{ target }} kcal</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted small">Eaten</div><div class="fs-3">{{ eaten }} kcal</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted small">Remaining</div>
+    <div class="fs-3 {{ 'text-danger' if remaining < 0 }}">{{ remaining }} kcal</div></div></div></div>
+</div>
+<div class="progress mb-2" style="height:22px"><div class="progress-bar bg-success" style="width: {{ percent }}%">{{ percent }}%</div></div>
+<p class="text-muted">Protein {{ totals.protein }} g &middot; Fat {{ totals.fat }} g &middot; Carbs {{ totals.carbs }} g</p>
+
+{% for t in meal_types %}
+  <h2 class="h6 text-uppercase text-muted mt-4">{{ t }}</h2>
+  <table class="table table-sm bg-white">
+    {% for m in meals if m.meal_type == t %}
+    <tr>
+      <td>{{ m.food_name }}</td><td>{{ '%g' % m.grams }} g</td><td>{{ m.kcal }} kcal</td>
+      <td class="text-end">
+        <form method="post" action="{{ url_for('delete_meal', meal_id=m.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td class="text-muted">Nothing yet</td></tr>
+    {% endfor %}
+  </table>
+{% endfor %}
+<a class="btn btn-success mt-3" href="{{ url_for('food_list') }}">Add food</a>
+{% endblock %}
