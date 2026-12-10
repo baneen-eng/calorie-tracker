@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">{{ food.name }}</h1>
+<p class="text-muted">{{ food.category }} &middot; per 100 g: {{ food.kcal }} kcal, protein {{ food.protein }} g,
+  fat {{ food.fat }} g, carbs {{ food.carbs }} g, fiber {{ food.fiber }} g, sugar {{ food.sugar }} g</p>
+
+<h2 class="h6 text-uppercase text-muted mt-4">Similar foods</h2>
+{% set items = similar %}{% include "_food_table.html" %}
+
+<h2 class="h6 text-uppercase text-muted mt-4">Alternatives for your goal: {{ goals[goal] }}</h2>
+{% set items = alternatives %}{% include "_food_table.html" %}
+<a href="{{ url_for('food_list') }}">&larr; Back to foods</a>
+{% endblock %}

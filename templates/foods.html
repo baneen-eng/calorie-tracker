@@ -18,7 +18,7 @@
   <tbody>
   {% for f in foods %}
     <tr>
-      <td>{{ f.name }}<div class="small text-muted">{{ f.category }}</div></td>
+      <td><a href="{{ url_for('food_detail', fdc_id=f.fdc_id) }}">{{ f.name }}</a><div class="small text-muted">{{ f.category }}</div></td>
       <td>{{ f.kcal }}</td><td>{{ f.protein }}</td><td>{{ f.fat }}</td><td>{{ f.carbs }}</td>
       <td>
         <form method="post" action="{{ url_for('add_meal') }}" class="d-flex gap-1">

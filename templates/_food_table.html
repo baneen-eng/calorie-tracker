@@ -1,0 +1,27 @@
+{# shared table of recommended foods: needs `items` #}
+<div class="table-responsive">
+<table class="table table-sm table-striped bg-white align-middle">
+  <thead><tr><th>Food</th><th>Match</th><th>kcal</th><th>Protein</th><th>Fat</th><th>Carbs</th><th>Add to today</th></tr></thead>
+  <tbody>
+  {% for f in items %}
+    <tr>
+      <td><a href="{{ url_for('food_detail', fdc_id=f.fdc_id) }}">{{ f.name }}</a><div class="small text-muted">{{ f.category }}</div></td>
+      <td>{{ f.match }}%</td><td>{{ f.kcal }}</td><td>{{ f.protein }}</td><td>{{ f.fat }}</td><td>{{ f.carbs }}</td>
+      <td>
+        <form method="post" action="{{ url_for('add_meal') }}" class="d-flex gap-1">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="fdc_id" value="{{ f.fdc_id }}">
+          <input class="form-control form-control-sm" style="width:80px" name="grams" value="100" aria-label="grams">
+          <select class="form-select form-select-sm" style="width:110px" name="meal_type">
+            {% for t in meal_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-success">Add</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted">Nothing to show</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

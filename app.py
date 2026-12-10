@@ -10,6 +10,7 @@ from flask import (Flask, flash, redirect, render_template, request, session, ur
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
+from recommender import FoodRecommender
 from nutrition import ACTIVITY, GOALS, MEAL_TYPES, daily_target, scale
 from validators import check_profile
 
@@ -25,6 +26,7 @@ app.secret_key = key_file.read_text()
 db.init_db()
 foods = pd.read_csv("data/foods.csv")
 foods_by_id = {int(r["fdc_id"]): r for r in foods.to_dict("records")}
+recommender = FoodRecommender(foods)
 
 
 # ---------- helpers ----------
@@ -179,6 +181,30 @@ def add_meal():
 def delete_meal(meal_id):
     db.execute("DELETE FROM meals WHERE id = ? AND user_id = ?", (meal_id, session["user_id"]))
     return redirect(url_for("dashboard"))
+
+
+@app.route("/food/<int:fdc_id>")
+@login_required
+def food_detail(fdc_id):
+    if fdc_id not in foods_by_id:
+        abort(404)
+    u = current_user()
+    goal = u["goal"] or "maintain"
+    return render_template("food_detail.html", food=foods_by_id[fdc_id], goal=goal,
+                           goals=GOALS, meal_types=MEAL_TYPES,
+                           similar=recommender.similar(fdc_id),
+                           alternatives=recommender.alternatives(fdc_id, goal))
+
+
+@app.route("/recommend")
+@login_required
+def recommend():
+    u = current_user()
+    rows = db.query("SELECT DISTINCT fdc_id FROM meals WHERE user_id = ?", (u["id"],))
+    eaten_ids = [r["fdc_id"] for r in rows]
+    suggestions = recommender.for_user(eaten_ids, u["goal"] or "maintain")
+    return render_template("recommend.html", suggestions=suggestions, count=len(eaten_ids),
+                           goals=GOALS, goal=u["goal"] or "maintain", meal_types=MEAL_TYPES)
 
 
 @app.route("/")
