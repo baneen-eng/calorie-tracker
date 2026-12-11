@@ -17,8 +17,8 @@ from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 NUTRIENT_COLS = ["kcal", "protein", "fat", "carbs", "fiber", "sugar"]
 
 # how much each block counts (change these in the weekly task)
-W_NUTRIENTS = 1.0
-W_NAME = 0.6
+W_NUTRIENTS = 0.1
+W_NAME = 1.5
 W_GROUP = 0.8
 
 
