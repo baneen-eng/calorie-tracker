@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Progress (last 7 days)</h1>
+  <a class="btn btn-outline-success" href="{{ url_for('report_pdf') }}">Download PDF report</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-body">
+    <canvas id="kcalChart" height="140"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <div class="small text-muted mb-2">Macros today (grams)</div>
+    <canvas id="macroChart" height="200"></canvas>
+    <p id="noMacros" class="text-muted small d-none">No meals logged today.</p></div></div></div>
+</div>
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script>
+fetch("{{ url_for('api_progress') }}")
+  .then(r => r.json())
+  .then(data => {
+    const labels = data.days.map(d => d.date.slice(5));          // MM-DD
+    new Chart(document.getElementById("kcalChart"), {
+      data: {
+        labels: labels,
+        datasets: [
+          {type: "bar",  label: "Eaten (kcal)", data: data.days.map(d => d.kcal), backgroundColor: "#198754"},
+          {type: "line", label: "Daily target", data: data.days.map(() => data.target),
+           borderColor: "#dc3545", pointRadius: 0, borderDash: [6, 4]}
+        ]
+      },
+      options: {scales: {y: {beginAtZero: true}}}
+    });
+    const today = data.days[data.days.length - 1];
+    if (today.protein + today.fat + today.carbs === 0) {
+      document.getElementById("macroChart").classList.add("d-none");
+      document.getElementById("noMacros").classList.remove("d-none");
+      return;
+    }
+    new Chart(document.getElementById("macroChart"), {
+      type: "doughnut",
+      data: {labels: ["Protein", "Fat", "Carbs"],
+             datasets: [{data: [today.protein, today.fat, today.carbs],
+                         backgroundColor: ["#0d6efd", "#ffc107", "#198754"]}]}
+    });
+  });
+</script>
+{% endblock %}
